@@ -1,27 +1,39 @@
-concept attestation [Action, Attestor, DataSubject]  
-purpose to allow parties to attest to report actions performed at a particular time on data about a specific data subject
-state  
-// fields  
-attestor: Attestation → Party  
-dataSubject: Attestation → DataSubject  // possibly set[DataSubjects], all “parties” associated with a consent  
-action: Attestation → Action  
-timestamp: Attestation → Timestamp  
-// global state  
-attestations: set Attestation  
-actions  
-	// called by party  
-attest(at: Attestor, a: Action, ds: Data Subject)  
-	creates fresh attestation att such that  
-	att.party = p  
-	att.action = a  
-	att.timestamp = Timestamp.now()  
-	attestations.add(att)  
-// called by subject  
-getAll(ds: DataSubject) → attestations: set Attestation  
+# Concept: Attestation
 
-// called by controller  
-upToDate(startDate: Date, endDate: Date, as: set Attestation)  
-generate an object attesting that as includes all actions between startDate and endDate
+### Purpose
+To allow parties to attest to report actions performed at a particular time on data about a specific data subject.
 
-operational principle  
-	after attest(p, a) → att, then att in getAll()
+### State
+
+#### Fields
+* `attestor`: `Attestation` → `Party`
+* `dataSubject`: `Attestation` → `DataSubject` (possibly `set[DataSubjects]`, all "parties" associated with a consent)
+* `action`: `Attestation` → `Action`
+* `timestamp`: `Attestation` → `Timestamp`
+
+#### Global State
+* `attestations`: `set Attestation`
+
+### Actions
+
+#### `attest(at: Attestor, a: Action, ds: Data Subject)`
+* **Caller:** The `Attestor`
+* **Description:** Creates a new attestation recording an action performed by an `Attestor` on data about a `DataSubject`.
+* **Creates:** A fresh attestation `att` such that:
+    * `att.party = p`
+    * `att.action = a`
+    * `att.timestamp = Timestamp.now()`
+* **Modifies Global State:** `attestations.add(att)`
+
+#### `getAll(ds: DataSubject)`
+* **Description:** Retrieves all attestations related to a specific data subject.
+* **Returns:** `attestations: set Attestation`
+
+#### `upToDate(startDate: Date, endDate: Date, as: set Attestation)`
+* **Caller:** A `Controller`
+* **Description:** Generates an object attesting that the provided set of attestations (`as`) includes all actions between `startDate` and `endDate`.
+
+### Operational Principle
+After `attest(p, a) → att`, then `att` in `getAll()`.
+
+Suggest a layout for a static website displaying our concepts and use cases
